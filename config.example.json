@@ -1,0 +1,12 @@
+{
+  "fog": 0.8,
+  "theme": "light",
+  "appearance": {},
+  "mascotSprite": "assets/mascot.png",
+  "pins": [
+    { "name": "Runedex", "path": "~/codex-glass", "icon": "terminal" },
+    { "name": "Work", "path": "~/Desktop/Work", "icon": "layers" },
+    { "name": "Source", "path": "~/src", "icon": "sparkles" },
+    { "name": "Home", "path": "~", "icon": "code" }
+  ]
+}

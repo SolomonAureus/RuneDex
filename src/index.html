@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Runedex</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./opening.css">
+  <link rel="stylesheet" href="./vendor/xterm/xterm.css">
+</head>
+<body>
+  <div id="rune-opening-glass" class="glass" aria-hidden="true"></div>
+  <div id="rune-opening" aria-hidden="true">
+    <div class="rune-opening-intro">
+      <canvas width="1000" height="1000" aria-hidden="true"></canvas>
+      <p id="rune-welcome"><span>Welcome to Rune...</span> <span>Time to develop better</span></p>
+    </div>
+    <canvas class="rune-opening-dust" hidden></canvas>
+  </div>
+  <audio id="rune-opening-audio" preload="auto" src="../assets/many-men-intro.mp3"></audio>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m8 0h6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l3 2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9Zm-9 12 9 6 9-6M3 12l9 6 9-6"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m10 3 2.5 6.5L19 12l-6.5 2.5L10 21l-2.5-6.5L1 12l6.5-2.5ZM20 2v6m-3-3h6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3Z"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M15 5H5v13m4-9h7l4 4v8H9Zm7 0v4h4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 7v5h-5m5-1a8 8 0 1 0-2 7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7Zm3 12v6"/></symbol>
+  </defs></svg>
+  <div class="window-controls" role="group" aria-label="Window controls"><button data-window="minimize" aria-label="Minimize">−</button><button data-window="maximize" aria-label="Maximize">□</button><button data-window="close" aria-label="Close window">×</button></div>
+  <div id="rune-workspace" inert>
+    <div class="left-sidebar">
+      <div class="rail-edge" aria-hidden="true"></div>
+      <nav class="rail glass" aria-label="Workspace navigation">
+        <button id="files-toggle" title="Open file or folder" aria-label="Open file or folder" aria-expanded="false" aria-controls="files-menu"><img src="../assets/icons/folder.gif" alt=""></button>
+        <div class="rail-main">
+          <button id="history-toggle" title="History" aria-label="Open chat history" aria-expanded="false"><svg><use href="#i-history"/></svg></button>
+          <button id="new-session" title="New session" aria-label="New session"><svg><use href="#i-plus"/></svg></button>
+          <button id="mode-toggle" type="button" title="All mode" aria-label="All mode. Switch mode." data-mode="all"><span id="mode-letter" aria-hidden="true">A</span></button>
+          <button id="explorer-toggle" type="button" aria-label="Project files" title="Project files" aria-expanded="false" aria-controls="project-explorer" hidden><svg aria-hidden="true"><use href="#i-files"/></svg></button>
+          <div id="chat-pins" role="group" aria-label="Pinned chats" hidden></div>
+        </div>
+        <button id="settings-toggle" title="Settings" aria-label="Open settings"><svg><use href="#i-settings"/></svg></button>
+      </nav>
+      <div class="explorer-slot">
+        <section id="project-explorer" class="glass" aria-labelledby="explorer-name" inert>
+          <div class="explorer-header">
+            <h2 id="explorer-name"></h2>
+            <button id="explorer-refresh" type="button" aria-label="Refresh project files" title="Refresh project files"><svg aria-hidden="true"><use href="#i-reload"/></svg></button>
+          </div>
+          <ul id="explorer-files" aria-label="Project folder contents"></ul>
+        </section>
+      </div>
+    </div>
+    <div id="files-menu" class="files-menu glass" aria-label="Open file or folder" hidden>
+      <button id="choose-file">Open file…</button>
+      <button id="choose-folder">Open folder…</button>
+    </div>
+    <main class="workspace" data-view="terminal" aria-label="Runedex workspace">
+      <section id="editor-pane" class="editor-pane glass" aria-label="Code editor" inert>
+        <header class="editor-toolbar">
+          <span id="editor-file" title="Untitled">Untitled</span><span id="editor-dirty" aria-label="Unsaved changes" hidden>●</span>
+          <select id="editor-language" aria-label="File language"></select>
+          <button id="editor-new" class="editor-action" type="button">New</button>
+          <button id="editor-save" class="editor-action" type="button">Save</button>
+          <button id="editor-run" class="editor-action" type="button" disabled><span aria-hidden="true">▶</span> <span id="editor-run-label">Run</span></button>
+        </header>
+        <form id="editor-find-form" class="editor-find-form" role="search" aria-label="Find in code" hidden>
+          <label for="editor-find-query">Find</label>
+          <input id="editor-find-query" type="text" placeholder="Find in file" autocomplete="off" spellcheck="false">
+          <output id="editor-find-count" for="editor-find-query" role="status" aria-live="polite"></output>
+          <button id="editor-find-previous" class="editor-action" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+          <button id="editor-find-next" class="editor-action" type="submit" title="Next match (Enter)" aria-label="Next match">↓</button>
+          <button id="editor-find-close" class="editor-action" type="button" title="Close search (Escape)" aria-label="Close search">×</button>
+        </form>
+        <div id="editor-host" class="editor-host">
+          <pre id="editor-lines" aria-hidden="true">1</pre>
+          <textarea id="editor-input" aria-label="Source code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        </div>
+        <footer class="editor-status"><span id="editor-project">Runedex</span><span id="editor-detected-language" title="Detected file language">Plain Text</span><span id="editor-position">Ln 1, Col 1</span></footer>
+      </section>
+      <section class="terminal-pane glass" aria-label="Codex terminal">
+        <div id="terminal-host" class="terminal-host" aria-label="Codex terminal output"></div>
+        <button id="terminal-scroll-bottom" class="terminal-scroll-bottom" type="button" title="Jump to latest output" aria-label="Jump to latest terminal output" aria-controls="terminal-host" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>
+        </button>
+      </section>
+      <section id="shell-pane" class="shell-pane" aria-label="Skullminal" inert>
+        <div class="shell-header">
+          <output id="shell-cwd" aria-label="Current shell directory" hidden></output>
+          <button id="shell-run-switch" class="editor-action" type="button" hidden>Run output</button>
+        </div>
+        <div id="shell-host" class="terminal-host" aria-label="Skullminal shell output"></div>
+        <button id="shell-scroll-bottom" class="terminal-scroll-bottom" type="button" title="Jump to latest output" aria-label="Jump to latest shell output" aria-controls="shell-host" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>
+        </button>
+      </section>
+    </main>
+    <nav class="tools glass" aria-label="Workspace tools">
+      <button id="codex-toggle" class="tool-button" title="Runedex" aria-label="Show Runedex terminal" aria-pressed="true"><svg aria-hidden="true"><use href="#i-terminal"/></svg></button>
+      <button id="editor-toggle" class="tool-button" title="Code editor" aria-label="Show code editor" aria-pressed="false" aria-controls="editor-pane"><img src="../assets/editor/zed-logo.svg" alt=""></button>
+      <button id="terminal-toggle" class="tool-button flame-toggle" title="Skullminal" aria-label="Skullminal" aria-expanded="false" aria-controls="shell-pane">
+        <span class="flame-frames" aria-hidden="true">
+          <img src="../assets/projects/flame-spirit-01.svg" alt="">
+          <img src="../assets/projects/flame-spirit-02.svg" alt="">
+          <img src="../assets/projects/flame-spirit-03.svg" alt="">
+          <img src="../assets/projects/flame-spirit-04.svg" alt="">
+          <img src="../assets/projects/flame-spirit-05.svg" alt="">
+        </span>
+      </button>
+      <button id="reload-rune" class="tool-button" type="button" title="Reload Runedex" aria-label="Reload Runedex" disabled><svg aria-hidden="true"><use href="#i-reload"/></svg></button>
+    </nav>
+    <section class="account-area" aria-label="Account">
+      <button id="account-toggle" aria-label="Account and appearance" class="account-pill glass" aria-expanded="false"><span class="avatar">C</span><span class="account-name">Account</span><svg><use href="#i-chevron"/></svg></button>
+    </section>
+    <section class="projects" aria-label="Pinned projects">
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+    <button type="button" class="mascot chibi-rig" id="mascot" data-state="idle" aria-label="Companion: idle. Click to jump." title="Click to jump">
+      <span class="mascot-figure" aria-hidden="true">
+        <img class="mascot-body" src="../assets/mascot.png" alt="">
+        <img class="mascot-head" src="../assets/mascot.png" alt="">
+      </span>
+      <span class="mascot-shadow" aria-hidden="true"></span>
+    </button>
+    <aside id="history-drawer" class="history-drawer glass" aria-label="Codex chat history" inert>
+      <header><h2>History</h2><button id="history-close" class="icon-button" aria-label="Close history"><svg><use href="#i-close"/></svg></button></header>
+      <label class="search-box"><svg><use href="#i-search"/></svg><input id="history-search" type="search" placeholder="Search" aria-label="Search conversations"></label>
+      <div id="history-list"></div>
+    </aside>
+    <section id="account-menu" class="account-menu glass" aria-label="Settings" hidden>
+      <div class="settings-tabs" role="tablist" aria-label="Settings">
+        <button id="account-tab" role="tab" aria-selected="true" aria-controls="account-panel">Account</button>
+        <button id="appearance-tab" role="tab" aria-selected="false" aria-controls="appearance-panel" tabindex="-1">Appearance</button>
+        <button id="keystrokes-tab" role="tab" aria-selected="false" aria-controls="keystrokes-panel" tabindex="-1">Keystrokes</button>
+      </div>
+      <div id="account-panel" role="tabpanel" aria-labelledby="account-tab">
+      <header><span class="avatar">C</span><strong id="account-name">Account</strong></header>
+      <div class="account-row"><span>Login status</span><strong id="login-status">Not connected</strong></div>
+      <div class="account-row"><span>Plan</span><strong id="account-plan">—</strong></div>
+      <button id="sign-in" class="sign-out" hidden>Sign in to Runedex</button>
+      <button id="sign-out" class="sign-out" disabled>Sign out of Codex</button>
+      </div>
+      <div id="appearance-panel" role="tabpanel" aria-labelledby="appearance-tab" hidden>
+        <div class="account-row"><label for="theme">Theme</label><select id="theme"><option value="light">Light</option><option value="warm">Warm</option><option value="dark">Dark</option></select></div>
+        <div class="account-row"><label for="fog">Fog</label><output id="fog-value" for="fog">80%</output></div>
+        <input id="fog" type="range" min="65" max="100" value="80">
+        <details class="settings-section" id="additional-settings">
+          <summary>Additional settings</summary>
+          <p class="settings-hint">Customize <span id="custom-theme-name">Light</span>. Saved separately for each theme.</p>
+          <fieldset><legend>Fonts</legend>
+            <div class="account-row"><label for="ui-font">Interface font</label><select id="ui-font" data-appearance="uiFont"><option value="default">Default</option><option value="system">System</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+            <div class="account-row"><label for="code-font">Editor &amp; terminal</label><select id="code-font" data-appearance="codeFont"><option value="default">Default</option><option value="dejavu">DejaVu Sans Mono</option><option value="liberation">Liberation Mono</option><option value="system">System monospace</option></select></div>
+            <div class="account-row"><label for="code-size">Code font size</label><input id="code-size" data-appearance="codeSize" type="number" min="11" max="22" step="1" value="13"></div>
+          </fieldset>
+          <fieldset><legend>Colors</legend>
+            <div class="account-row"><label for="background-color">Background</label><input id="background-color" data-appearance="background" type="color" value="#f8fbf8"></div>
+            <div class="account-row"><label for="foreground-color">Text</label><input id="foreground-color" data-appearance="foreground" type="color" value="#283b3c"></div>
+            <div class="account-row"><label for="accent-color">Accent</label><input id="accent-color" data-appearance="accent" type="color" value="#22543b"></div>
+          </fieldset>
+          <button id="reset-appearance" class="editor-action">Reset this theme</button>
+        </details>
+      </div>
+      <div id="keystrokes-panel" role="tabpanel" aria-labelledby="keystrokes-tab" hidden>
+        <section class="keystroke-section" aria-labelledby="left-bar-heading">
+          <h2 id="left-bar-heading">Left Bar</h2>
+          <div id="left-bar-keystrokes"></div>
+        </section>
+        <section class="keystroke-section" aria-labelledby="right-bar-heading">
+          <h2 id="right-bar-heading">Right Bar</h2>
+          <div id="right-bar-keystrokes"></div>
+        </section>
+        <p id="keystroke-status" class="settings-hint" role="status"></p>
+      </div>
+    </section>
+    <div id="toast" role="status" class="toast glass" hidden></div>
+  </div>
+  <script src="./vendor/xterm/xterm.js"></script>
+  <script src="./appearance.js"></script>
+  <script src="./terminal.js"></script>
+  <script src="./editor.js"></script>
+  <script src="./project-tree.js"></script>
+  <script src="./keystrokes.js"></script>
+  <script src="./opening.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

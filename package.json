@@ -1,0 +1,32 @@
+{
+  "name": "runedex-desktop",
+  "version": "0.1.0",
+  "description": "Runedex: a glass coding workspace with an editor and Codex terminal.",
+  "private": true,
+  "bin": {
+    "codexN": "bin/codex-glass.cjs",
+    "codex-glass": "bin/codex-glass.cjs",
+    "rune": "bin/codex-glass.cjs",
+    "runedex": "bin/codex-glass.cjs"
+  },
+  "scripts": {
+    "start": "node bin/codex-glass.cjs",
+    "build:native": "python3 scripts/build-linux-host.py",
+    "preview": "node scripts/serve.cjs",
+    "build": "node scripts/package.cjs",
+    "dist": "node scripts/package.cjs --dist",
+    "check": "node scripts/check.cjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:backend": "python3 scripts/verify-backend.py",
+    "verify:terminal": "node scripts/verify-terminal.cjs",
+    "verify:blur": "/usr/bin/python3 scripts/verify-blur-fallback.py",
+    "verify:blur-protocol": "/usr/bin/python3 scripts/verify-blur-protocol.py",
+    "verify:blur-viewport": "node scripts/verify-blur-viewport.cjs",
+    "verify:editor": "node scripts/verify-editor.cjs",
+    "verify:appearance": "node scripts/verify-appearance.cjs && python3 scripts/verify-appearance.py",
+    "verify:launcher": "node scripts/verify-launcher.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.0"
+  }
+}

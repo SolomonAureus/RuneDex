@@ -1,0 +1,4 @@
+Bundled from VS Code's @xterm/xterm 5.6.0-beta.136 distribution.
+Upstream: https://github.com/xtermjs/xterm.js
+Commit: 6c79a46513b857682538f594fd0e14f59b53d223
+MIT license; see LICENSE. No download or CDN is needed at runtime.

@@ -1,0 +1,35 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const config = require('../config.example.json');
+const palette = require('../src/palette.json');
+assert.equal(config.pins.length, 4);
+for (const pin of config.pins) for (const field of ['name', 'path', 'icon']) assert.equal(typeof pin[field], 'string');
+assert.equal(config.fog, .8);
+for (const file of [config.mascotSprite, 'assets/app-icon.png', 'assets/app-icon.ico', 'assets/app-icon.icns', 'assets/many-men-intro.mp3']) assert(fs.existsSync(path.join(root, file)), `Missing ${file}`);
+assert(!('wallpaper' in config), 'The app must not configure its own wallpaper');
+for (const file of ['src/app.js', 'src/appearance.js', 'src/terminal.js', 'src/editor.js', 'src/project-tree.js', 'src/keystrokes.js', 'src/opening.js', 'bin/codex-glass.cjs', 'scripts/package.cjs', 'scripts/serve.cjs']) new vm.Script(fs.readFileSync(path.join(root, file), 'utf8'), { filename: file });
+const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML IDs');
+const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+assert(css.includes('--fog:.8'));
+assert(css.includes('prefers-reduced-motion'));
+assert(css.includes('aspect-ratio:1'));
+// CSS fog compositing over the darkest possible wallpaper: a conservative bound.
+const alpha = .38 + config.fog * .5;
+const background = [248, 251, 248].map(channel => Math.round(channel * alpha));
+const linear = value => (value /= 255) <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+const luminance = rgb => rgb.map(linear).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index], 0);
+const bg = luminance(background);
+const result = Object.entries(palette).map(([name, hex]) => {
+  const rgb = [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
+  const fg = luminance(rgb); const contrast = (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05);
+  assert(contrast >= 4.5, `${name}: ${contrast.toFixed(2)} fails AA`);
+  return { name, color: hex, contrast: Number(contrast.toFixed(2)) };
+});
+const report = { fog: config.fog, glassAlpha: alpha, worstCaseBackground: background, minimumRatio: Math.min(...result.map(item => item.contrast)), palette: result, note: 'Mathematical ANSI foreground contrast over the light terminal glass; excludes arbitrary application truecolor, inverse video and selections. Browser pixel verification is separate.' };
+fs.writeFileSync(path.join(root, 'docs/contrast.json'), JSON.stringify(report, null, 2) + '\n');
+console.log(`PASS: config, assets, syntax, unique IDs, layout tokens, reduced motion. ANSI palette: minimum ${report.minimumRatio}:1 at fog 0.8.`);

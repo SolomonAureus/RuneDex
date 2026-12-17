@@ -1,0 +1,103 @@
+{
+  "fog": 0.8,
+  "glassAlpha": 0.78,
+  "worstCaseBackground": [
+    193,
+    196,
+    193
+  ],
+  "minimumRatio": 4.74,
+  "palette": [
+    {
+      "name": "foreground",
+      "color": "#283b3c",
+      "contrast": 6.7
+    },
+    {
+      "name": "muted",
+      "color": "#384d42",
+      "contrast": 5.17
+    },
+    {
+      "name": "black",
+      "color": "#283b3c",
+      "contrast": 6.7
+    },
+    {
+      "name": "red",
+      "color": "#842d3c",
+      "contrast": 4.93
+    },
+    {
+      "name": "green",
+      "color": "#22543b",
+      "contrast": 4.97
+    },
+    {
+      "name": "yellow",
+      "color": "#604500",
+      "contrast": 5.08
+    },
+    {
+      "name": "blue",
+      "color": "#214c85",
+      "contrast": 4.9
+    },
+    {
+      "name": "magenta",
+      "color": "#68366b",
+      "contrast": 5.12
+    },
+    {
+      "name": "cyan",
+      "color": "#18555c",
+      "contrast": 4.79
+    },
+    {
+      "name": "white",
+      "color": "#384c45",
+      "contrast": 5.22
+    },
+    {
+      "name": "brightBlack",
+      "color": "#405148",
+      "contrast": 4.8
+    },
+    {
+      "name": "brightRed",
+      "color": "#8a2d39",
+      "contrast": 4.74
+    },
+    {
+      "name": "brightGreen",
+      "color": "#22543b",
+      "contrast": 4.97
+    },
+    {
+      "name": "brightYellow",
+      "color": "#674300",
+      "contrast": 5.01
+    },
+    {
+      "name": "brightBlue",
+      "color": "#234c80",
+      "contrast": 4.94
+    },
+    {
+      "name": "brightMagenta",
+      "color": "#66366d",
+      "contrast": 5.16
+    },
+    {
+      "name": "brightCyan",
+      "color": "#1b5559",
+      "contrast": 4.79
+    },
+    {
+      "name": "brightWhite",
+      "color": "#344a3d",
+      "contrast": 5.44
+    }
+  ],
+  "note": "Mathematical ANSI foreground contrast over the light terminal glass; excludes arbitrary application truecolor, inverse video and selections. Browser pixel verification is separate."
+}

@@ -1,0 +1,20 @@
+{
+  "foreground": "#283b3c",
+  "muted": "#384d42",
+  "black": "#283b3c",
+  "red": "#842d3c",
+  "green": "#22543b",
+  "yellow": "#604500",
+  "blue": "#214c85",
+  "magenta": "#68366b",
+  "cyan": "#18555c",
+  "white": "#384c45",
+  "brightBlack": "#405148",
+  "brightRed": "#8a2d39",
+  "brightGreen": "#22543b",
+  "brightYellow": "#674300",
+  "brightBlue": "#234c80",
+  "brightMagenta": "#66366d",
+  "brightCyan": "#1b5559",
+  "brightWhite": "#344a3d"
+}
